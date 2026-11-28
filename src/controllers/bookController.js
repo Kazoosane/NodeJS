@@ -113,14 +113,19 @@ exports.update = async(req, res, next) => {
     try {
         const id = parseId(req.params.id);
         if(!id) return res.status(400).json({
-            message: 'Id tidak valid.'
+            status: 'error',
+            message: 'Id tidak valid',
+            data: []
         })
 
         const body = req.body || {};
         const errors = validateBook(body, { partial: true });
         if(errors.length) {
             return res.status(400).json({
-                message: 'Validasi gagal', errors
+                status: 'error',
+                message: 'Validasi gagal',
+                data: [body],
+                errors
             })
         }
 
@@ -138,11 +143,17 @@ exports.update = async(req, res, next) => {
 
         if(rows.length === 0) {
             return res.status(404).json({
-                message: 'Buku tidak ditemukan.'
+                status: 'error',
+                message: 'Buku tidak ditemukan',
+                data: rows
             })
         }
 
-        res.json(rows[0]);
+        return res.status(200).json({
+            status: 'success',
+            message: 'Berhasil mengubah data buku',
+            data: rows
+        })
     } catch(err) {
         next(err);
     }
