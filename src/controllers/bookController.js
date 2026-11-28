@@ -57,17 +57,25 @@ exports.getById = async(req, res, next) => {
     try {
         const id = parseId(req.params.id);
         if(!id) return res.status(400).json({
-            message: 'Id tidak valid.'
+            status: 'error',
+            message: 'Id tidak valid',
+            data: []
         });
 
         const { rows } = await pool.query('SELECT * FROM books WHERE id = $1', [id]);
 
         if(rows.length === 0) {
             return res.status(404).json({
-                message: 'Buku tidak ditemukan.'
+                status: 'error',
+                message: 'Buku tidak ditemukan',
+                data: rows
             });
         }
-        res.json(rows[0]);
+        return res.status(200).json({
+            status: 'success',
+            message: 'Berhasil menampilkan data buku',
+            data: rows
+        });
     } catch(err) {
         next(err);
     }
