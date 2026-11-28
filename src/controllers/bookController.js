@@ -33,7 +33,20 @@ const validateBook = (body, { partial = false } = {}) => {
 exports.getAll = async(req, res, next) => {
     try {
         const { rows } = await pool.query('SELECT * FROM books ORDER BY id ASC');
-        res.json(rows);
+
+        if(rows.length === 0) {
+            return res.status(404).json({
+                status: 'error',
+                message: 'Buku tidak ditemukan',
+                data: rows
+            })
+        }
+
+        return res.json({
+            status: 'success',
+            message: 'Berhasil menampilkan semua data buku',
+            data: rows
+        });
     } catch (err){
         next(err);
     }
@@ -83,7 +96,7 @@ exports.create = async(req, res, next) => {
 // PUT /api/books/:id
 exports.update = async(req, res, next) => {
     try {
-        const id = parseId(res.params.id);
+        const id = parseId(req.params.id);
         if(!id) return res.status(400).json({
             message: 'Id tidak valid.'
         })
@@ -126,13 +139,22 @@ exports.remove = async(req, res, next) => {
         const id = parseId(req.params.id);
         if(!id) return res.status(400).json({ message: 'Id tidak valid.' });
 
+        const { getBooksById } = await pool.query('SELECT * FROM books WHERE id = $1', [id]);
+
         const { rowCount } = await pool.query('DELETE FROM books WHERE id = $1', [id]);
+
+        /*
         if(rowCount.length === 0) {
             return res.status(404).json({
                 message: 'Buku tidak ditemukan.'
             });
         }
-
+        */
+        if(getBooksById.length === 0) {
+            return res.status(404).json({
+                message: 'Buku tidak ditemukan.'
+            })
+        }
         res.status(204).end();
     } catch(err) {
         next(err);
