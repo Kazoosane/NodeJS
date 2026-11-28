@@ -89,13 +89,20 @@ exports.create = async(req, res, next) => {
 
         if(errors.length) {
             return res.status(400).json({
-                message: 'Validasi gagal', errors
+                status: 'error',
+                message: 'Validasi gagal',
+                data: [body],
+                errors
             });
         }
 
         const { title, author, year = null } = body;
         const { rows } = await pool.query('INSERT INTO books (title, author, year) VALUES ($1, $2, $3) RETURNING *', [title.trim(), author.trim(), year]);
-        res.status(201).json(rows[0]);
+        return res.status(201).json({
+            status: 'success',
+            message: 'Berhasil menambahkan data buku',
+            data : rows
+        });
     } catch(err) {
         next(err);
     }
